@@ -13,11 +13,16 @@ def keygen(username, password=None):
 
     key = hashlib.sha256(str(random.getrandbits(2048)).encode()).hexdigest()
 
-    for f in Path('/tmp/').glob('vulpy.apikey.' + username + '.*'):
+    # Sanitize username to prevent path traversal
+    safe_username = Path(username).name
+    if not safe_username or safe_username in ('.', '..'):
+        return None
+
+    for f in Path('/tmp/').glob('vulpy.apikey.' + safe_username + '.*'):
         print('removing', f)
         f.unlink()
 
-    keyfile = '/tmp/vulpy.apikey.{}.{}'.format(username, key)
+    keyfile = '/tmp/vulpy.apikey.{}.{}'.format(safe_username, key)
 
     Path(keyfile).touch()
 
